@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Random Quote Generator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #1c1917;
+      --card: #28211e;
+      --border: #3d3430;
+      --accent: #e8a87c;
+      --accent2: #c97d4e;
+      --text: #f5f0eb;
+      --muted: #8c7b72;
+      --dim: #4a3f39;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background-image: radial-gradient(ellipse at 20% 50%, rgba(232,168,124,0.05) 0%, transparent 60%),
+                        radial-gradient(ellipse at 80% 20%, rgba(201,125,78,0.04) 0%, transparent 50%);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 44px 40px;
+      width: 100%;
+      max-width: 560px;
+      animation: fadeUp 0.5s ease both;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Decorative corner */
+    .card::before {
+      content: '"';
+      position: absolute;
+      top: -10px;
+      left: 24px;
+      font-family: 'Playfair Display', serif;
+      font-size: 10rem;
+      color: var(--dim);
+      line-height: 1;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* Top label */
+    .top-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 32px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .top-label span {
+      display: inline-block;
+      width: 24px;
+      height: 1px;
+      background: var(--accent);
+    }
+
+    /* Quote area */
+    .quote-wrap {
+      min-height: 140px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      margin-bottom: 28px;
+      position: relative;
+      z-index: 1;
+    }
+
+    #quote {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.25rem;
+      line-height: 1.75;
+      color: var(--text);
+      transition: opacity 0.3s ease;
+    }
+
+    #quote.fade { opacity: 0; }
+
+    #author {
+      margin-top: 16px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.5px;
+      transition: opacity 0.3s ease;
+    }
+
+    #author.fade { opacity: 0; }
+
+    /* Divider */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin-bottom: 24px;
+    }
+
+    /* Counter & copy row */
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .counter {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .counter strong {
+      color: var(--accent);
+      font-size: 0.85rem;
+    }
+
+    .btn-copy {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      padding: 6px 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-copy:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Generate button */
+    .btn-generate {
+      width: 100%;
+      background: var(--accent);
+      color: #1c1917;
+      border: none;
+      border-radius: 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 600;
+      font-size: 1rem;
+      padding: 15px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      letter-spacing: 0.3px;
+      margin-bottom: 12px;
+    }
+
+    .btn-generate:hover  { background: var(--accent2); transform: translateY(-2px); }
+    .btn-generate:active { transform: scale(0.97); }
+
+    /* Quote dots */
+    .quote-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .qdot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--dim);
+      transition: all 0.3s;
+    }
+
+    .qdot.active {
+      background: var(--accent);
+      width: 18px;
+      border-radius: 3px;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+
+  <div class="top-label"><span></span> random quote generator</div>
+
+  <!-- Quote display -->
+  <div class="quote-wrap">
+    <p id="quote">Click the button to generate a quote.</p>
+    <p id="author"></p>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Meta row -->
+  <div class="meta-row">
+    <div class="counter">quote <strong id="cur-num">—</strong> of <strong>5</strong></div>
+    <button class="btn-copy" onclick="copyQuote()">⎘ copy</button>
+  </div>
+
+  <!-- Generate button -->
+  <button class="btn-generate" onclick="generatequote()">✦ Generate Quote</button>
+
+  <!-- Dots -->
+  <div class="quote-dots" id="dots">
+    <div class="qdot"></div>
+    <div class="qdot"></div>
+    <div class="qdot"></div>
+    <div class="qdot"></div>
+    <div class="qdot"></div>
+  </div>
+
+</div>
+
+<script>
+  // ── Your original JS logic ───────────────────────────────────────────
+
+  let quotes = [
+    "The only way to do great work is to love what you do. - Steve Jobs",
+    "Success is not final, failure is not fatal: It is the courage to continue that counts. - Winston Churchill",
+    "Believe you can and you're halfway there. - Theodore Roosevelt",
+    "The future belongs to those who believe in the beauty of their dreams. - Eleanor Roosevelt",
+    "Don't watch the clock; do what it does. Keep going. - Sam Levenson"
+  ];
+
+  let lastIndex = -1;
+
+  function generatequote() {
+    let randomIndex;
+
+    // avoid same quote twice in a row
+    do {
+      randomIndex = Math.floor(Math.random() * quotes.length);
+    } while (randomIndex === lastIndex);
+    lastIndex = randomIndex;
+
+    const full = quotes[randomIndex];
+
+    // Split quote text and author (your original textContent logic)
+    const parts  = full.split(" - ");
+    const text   = parts[0];
+    const author = parts[1] ? "— " + parts[1] : "";
+
+    // fade out
+    const quoteEl  = document.getElementById("quote");
+    const authorEl = document.getElementById("author");
+    quoteEl.classList.add("fade");
+    authorEl.classList.add("fade");
+
+    setTimeout(() => {
+      quoteEl.textContent  = text;
+      authorEl.textContent = author;
+      quoteEl.classList.remove("fade");
+      authorEl.classList.remove("fade");
+
+      // update counter & dots
+      document.getElementById("cur-num").textContent = randomIndex + 1;
+      const dots = document.querySelectorAll(".qdot");
+      dots.forEach((d, i) => d.classList.toggle("active", i === randomIndex));
+    }, 300);
+  }
+
+  // ── Extra: copy to clipboard ─────────────────────────────────────────
+  function copyQuote() {
+    const text = document.getElementById("quote").textContent;
+    if (text === "Click the button to generate a quote.") return;
+    navigator.clipboard.writeText(quotes[lastIndex]).then(() => {
+      const btn = document.querySelector(".btn-copy");
+      btn.textContent = "✓ copied!";
+      setTimeout(() => btn.textContent = "⎘ copy", 1500);
+    });
+  }
+</script>
+
+</body>
+</html>
